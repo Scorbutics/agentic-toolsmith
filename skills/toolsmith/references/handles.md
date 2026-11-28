@@ -4,6 +4,7 @@
 - Reach
 - Act / Observe at runtime
 - Assert
+- Harnesses — make a unit or a piece testable
 - Launch / Reset / Cycle
 - Witness — effects
 - Web stack handle families
@@ -53,16 +54,24 @@ Reach, Act, Assert and Reset in one command, touching nothing shared.
 
 ### Lab — every declared state at its own address
 The opposite of reaching into the live app: bring a piece of the app *out* and make each of its
-states addressable — no backend, no session, no login. Strongest form: a region/state renderer
-driven by a declaration of the region's state and backend asks, so the lab cannot invent a
-state the app cannot be in (e.g. motu's lagoon: every declared state of a region at its own
-URL, flows that drive it, checks that the declaration and the page still agree). Weaker forms:
-component labs (Storybook, Ladle, Histoire), a scene harness for a game, a screen-per-fixture
-route. The fastest Reach + Observe for UI; requirements:
-- fixtures come from the app (typed against its real types), never invented to make a frame render;
-- something checks the lab against the live app (an integration check, a placed-vs-rendered
-  test) — a lab that drifts lies;
-- each state's URL is printable by a command, so the agent can enumerate them.
+states addressable — no backend, no session, no login. A lab exists at **every level** of the grid
+(grid.md), and the unit and e2e suites already fill two of them — which is why the level between
+is the one nobody proposes:
+
+| Level | The lab | Tie to the live app |
+|---|---|---|
+| unit | the unit suite; a SQL transaction scenario (below) | the same code runs in the app |
+| piece | a component lab (Storybook, Ladle, Histoire), a region/state renderer driven by a declaration of the region's state and backend asks (motu's lagoon), a scene or battle harness, a dbt model on a local engine | a check that the placed page still renders what the lab declares; a model's output against a reference |
+| operation | one operation driven alone against a local stack, with a fixture request and a persona (a route handler called directly, a job run now on a fixture, `dbt build --select model`) | the same handler and the same policies as the live path |
+| journey | an e2e suite on a local stack, with the outside world replaced by mocks or recordings | contract tests or recordings for every mock |
+
+The strongest form at any level is a **declared boundary** (grid.md): the lab renders or drives only
+what a declaration says the piece can be, so it cannot invent a state the app cannot be in, and a
+gate keeps the declaration and the app in agreement. Weaker forms are fine where states are few.
+Every lab:
+- takes fixtures from the app (typed against its real types), never invented to make a frame render;
+- has a tie to the live app — a lab that drifts lies;
+- prints each state's address by a command, so the agent can enumerate them.
 
 ### Boot-time script hook / crash replay
 A flag that loads an arbitrary script at startup without editing the app (`--util=<file>`,
@@ -149,6 +158,11 @@ Each reply is framed: `{id, ok, value, stdout, error, backtrace, ms}`.
 - **Screenshot of a named state**: the handle returns the image path *and* the state it shows
   (route, scene, frame number). A screenshot you cannot attribute is noise. Capture at the
   scale and resolution the human sees.
+- **The state behind the pixels, as text**: for any piece drawn on screen, a query returning what
+  the renderer uses — position, size, offset, scale, crop, opacity, layer, whether it was drawn this
+  frame — for a named entity or the nearest one. A screenshot says *that* a sprite is off screen; the
+  query says its offset is -4000. A debug overlay, an inspector or a debug window that only *draws*
+  these values is half of this handle: expose the same data to the console or the script runner.
 - Sources by shape:
   - **web**: headless browser — Playwright `page.screenshot()`, after the state is queryable;
   - **game / native renderer**: read the framebuffer the game draws into — the engine's
@@ -229,6 +243,30 @@ also tell you *which layer* a visual bug is in.
 - **Explain**: for tools that decide (linters, gates, rule engines), `explain <case>` prints
   which input produced the verdict.
 
+## Harnesses — make a unit or a piece testable
+
+The cheapest place to catch most bugs is below the running app: one function, one handler, one
+phase, one scene, one model. A suite of unit tests is only as good as what it can reach — a
+handler that calls the real database directly, a phase that builds its own Stripe client, a scene
+that only runs inside the full game are out of reach, and the bugs in them ship. The handle is the
+**harness** that brings them in reach; the tests are then the coding agent's, task by task.
+
+| Shape | Harness | Usage |
+|---|---|---|
+| Web / API handler | a fake or in-memory store behind the interface the handler already takes; an `httptest`-style runner | `go test ./internal/ui -run Feed` against the fake store, no Postgres |
+| Serverless / Edge Function | a runner for one function or one phase with its clients faked (DB, payment, mail) and a fixture input | `deno task piece process-payment/phase-invoice --fixture renewal` |
+| Postgres function | a transaction runner: fixture, call, assert, rollback | `bun run test:sql -- invoice_totals` |
+| UI component or region | a component or region lab with fixtures typed from the app, plus a mock of the calls it makes | `bun run states check checkout` |
+| Game scene or system | a headless runner for one scene with a seeded RNG and fixed timestep | `godot --headless --script tools/run_scene.gd door.tscn --frames 120` |
+| Data model | the model and its parents built on a local engine from fixture rows | `dbt build -s +orders --target duckdb` |
+| CLI or library pass | one pass or rule on fixture inputs, with golden outputs | `bun test check --fixture undeclared-write` |
+
+Every harness card says which level it opens (unit or piece) and which way (bring out, or witness
+when it records what the piece wrote or called), what it fakes and **how the fake stays true** — the
+fake store is checked against the real one by a contract test, the mock against a recording. A fake
+nobody checks drifts like an unchecked lab. Look first for what the project half-has: test helpers,
+fixtures, an interface the handler already takes, a suite that exists but that no script or CI runs.
+
 ## Launch / Reset / Cycle
 - **Doctor / init script**: one command that verifies the toolchain, starts the stack, waits
   for a real readiness signal, and prints the URLs/sockets. The next agent runs it first.
@@ -261,6 +299,19 @@ gate diffs against the declaration; the declaration diff is the review surface).
 **safety map** for step 1b: the tables an operation writes tell you which other operations a
 change affects. Know its limits and say them: a ledger checks categories of effect, not values.
 
+### Witness at each level
+The ledger is the operation row. The other rows have their own witness, and the journey row is the
+one maps leave blank:
+- **unit** — assert on the rows or files the unit wrote, in its own test (a transaction scenario
+  that selects what it inserted before rolling back);
+- **piece** — the calls a piece makes, recorded and compared: a mock server's request log, the
+  declared calls of a region lab (`expectCalls`), "this screen issues three reads and no write";
+- **operation** — the effect ledger above, or statement logging scoped to one request id;
+- **journey** — what a whole persona session touched, in the run's own environment: the mail
+  caught, the jobs enqueued, rows changed per table (a before/after count or an audit trigger), the
+  outbound hosts reached. `envs effects a1` printing that summary turns "it looked right" into
+  "it looked right and wrote only what it should".
+
 ### Cheaper witnesses, by channel
 - **Database**: statement logging on the local DB (`log_statement`, query logs), per-run
   schemas, an audit trigger on the tables the task touches.
@@ -291,7 +342,8 @@ The ones the survey must ask about on any web app or service:
   types`, `prisma generate`, `rails db:migrate` + schema dump); "schema drifted from migrations" is
   a Build-rung failure. Category: launch & loop.
 - **Database snapshot and branching** — a template-database clone, a Supabase/Neon branch, a
-  scoped `pg_dump` of one tenant: the cheapest Reset and isolation level 2. Category: lab (+ state).
+  scoped `pg_dump` of one tenant: the cheapest Reset and isolation level 2. Category: launch (+ state)
+  — it is a loop property, not a lab.
 - **Session and token minting** — a JWT or session for a role or persona, so access policies (RLS,
   authorization) are exercised as that role. Category: ingress.
 - **Inbound webhooks** — replay saved payloads with valid signatures (`stripe trigger`, a

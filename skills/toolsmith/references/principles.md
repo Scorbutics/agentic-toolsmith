@@ -43,7 +43,18 @@ These are **not handles**, however useful:
   (A guard that already exists and that the agent can run and read back — `rake lint`,
   `bun run typecheck` — passes the usage test: list it under tools in place, usually Launch &
   loop.)
+- individual tests — the test for one bug or one feature is the coding agent's work on that task;
 - documentation, refactors, renames.
+
+**A harness is a handle.** What makes a unit or a piece *testable* — and that an agent then calls,
+task after task — is durable tooling, not a test: a fake or in-memory store behind the port a
+handler already takes, a runner that executes one phase, job or Postgres function with its
+surroundings faked, a headless runner for one scene, a model built on a local engine, a command that
+runs the tests of one piece in seconds (`bun run test:piece process-payment`). Most bugs are cheapest
+to catch at the unit and piece levels (grid.md); an agent that cannot reach those levels without
+writing the scaffolding first will not reach them at all. Propose the harness — the tests written
+with it come with each task. **An existing suite that nothing runs** (no script, no CI) is a harness
+half-built: its card wires it into `doctor` and CI — the Alive criterion below.
 
 Where they go instead:
 - needed to make a handle safe → that handle's **Fence** line ("gate the existing `/dev/login_as`
@@ -107,7 +118,7 @@ A **dedicated** handle is justified only where the generic primitive cannot reac
 - before the primitive exists in the process (boot flags, launch, a per-run directory);
 - out-of-band by nature (an effect ledger, a mail catcher, a GPU capture);
 - it must not run inside the app (a profiler sampling it from outside);
-- it runs the app's code *outside* the live app, in a lab (a component lab, a scenario harness, a
+- it runs the app's code *outside* the live app, in a lab or a harness (a component lab, a fake store, a scenario harness, a
   headless scene runner);
 - it must cross the **real auth boundary** to be faithful — driving the app as a persona through
   HTTP, sessions and access policies, not as a superuser script that bypasses them;
@@ -140,10 +151,14 @@ A handle must be:
 3. **Sized for an agent** — the agent reads every byte it prints. Summary first; `--json` with
    only the fields that matter; `--tail N` / `--grep` / `--since` on anything log-like; pages, not
    dumps; a diff rather than the whole state; a path to the big artifact (screenshot, trace,
-   dump) rather than its bytes. A default output over a few hundred lines is a bug.
+   dump) rather than its bytes. A default output over a few hundred lines is a bug. State the agent
+   needs to read comes back as **text**, never only drawn on a screen: a value visible only in an
+   overlay or a debug window has to be photographed and read back by a person.
 4. **Fast and deterministic** — seeded, time-controllable, parallel-safe (see parallel.md).
 5. **Discoverable** — documented where the next agent looks first ("How to reach the app"
-   in the agent file), with the exact command.
+   in the agent file), with the exact command — in the text the harness loads at startup (CLAUDE.md,
+   or AGENTS.md imported from it with `@AGENTS.md`), not behind a pointer the agent must follow. A
+   handle built but not written there is never called.
 6. **Honest** — a handle that looked at nothing does not report success.
 7. **Alive** — its usage example runs in the `doctor` script and in CI, so it fails loudly the day
    the app changes under it. A handle nobody runs rots silently (a `--test` flag that parses to
@@ -162,6 +177,10 @@ Keep each handle small and out of feature code.
 - A screenshot without the state it shows, or at a scale the human never sees.
 - Verifying what the screen shows and never what the code wrote, sent or called.
 - A lab nobody checks against the live app: it drifts, and then it lies.
+- Counting the unit suite and the e2e suite as "the lab" and proposing nothing between them — the
+  piece level (grid.md) is where screens, scenes and models live.
+- Capabilities that all sit in one cell of the grid — usually journey × reach in — without saying
+  why the others do not matter here: the shape's habit, not this project.
 - Scraping coloured, human-formatted output when one flag would give JSON.
 - Restarting a service you did not start. Writing into the human's tree without listing it.
 - Twenty questions at once. Questions the README answers.
