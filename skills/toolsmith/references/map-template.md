@@ -152,7 +152,9 @@ a **lower layer** (the engine under a game, the runtime under an app) is not a c
 it as **Uses:** `<handle>` (from `<that layer>`'s map — or "to propose in `<that layer>`" when it has
 no map yet) on the cards that depend on it. And a
 **Parallel:** line: how the handle isolates two agents running it at once, or why it cannot; a
-**Permission:** line: allow · ask · deny in the agent's harness. Size the usage output for an
+**Permission:** line: allow · ask · deny in the agent's harness. When the handle shortens a loop, a
+**Loop:** line: the time today → the time aimed at, measured, not guessed (`100 s, one random
+scenario → 5 s, seeded cases in warm processes`); once delivered, the time measured. Size the usage output for an
 agent: what the command prints by default, short.
 
 One card per handle — the usage block is mandatory, and it is what makes it a handle: if the

@@ -16,8 +16,9 @@ only what this run surveyed, and say it is partial.
 1. **Trace the task** to the code that produces the behaviour, the repo that owns it, and how a
    change reaches the running app (ladder.md, step 0).
 2. **List the loop this task needs**: reach the state it is about, act there, see the result,
-   check it, reset, repeat. Each step that today needs a human, a guess or minutes of setup is a
-   gap. Place the task on the evidence grid (grid.md): **which level** it changes, and for that
+   check it, reset, repeat — and **time each step once**. Each step that today needs a human, a
+   guess, luck or minutes of setup is a gap. Do it *before* the feature when it is big or unusual:
+   its loop runs dozens of times. Place the task on the evidence grid (grid.md): **which level** it changes, and for that
    row, which way gives the verdict cheapest — a piece lab may show every state of the screen
    without a launch; an operation witness may prove what the fix wrote. Reaching the live app is
    one of three ways, not the default. If the task writes or sends anything, its loop needs a

@@ -1,6 +1,6 @@
 ---
 name: toolsmith
-description: Builds satellite tooling so coding agents can reach a running app from the command line — launch and reset it, drive it as a persona, look inside its live process and data, screenshot named states — see a piece of it in a lab, and witness what its code wrote and sent. Maps what exists and what is missing on an evidence grid (unit, piece, operation, journey × lab, witness, live), compiles a roadmap led by the project's own task mix, reviews it with the human remark by remark, then builds and proves only the accepted handles. Three scopes — the whole app (/toolsmith map), a task as a use case for durable tooling (/toolsmith task "..."), or a named capability (/toolsmith want "..."). Use on an unfamiliar project, when an agent cannot reproduce, see or verify something ("I can't see the screen", "I need you to log in"), when asked to improve the tooling for agents or find the right tooling for a fix or feature, or for asks like "give me direct access to the database from the CLI".
+description: Builds satellite tooling so coding agents can reach a running app from the command line — launch and reset it, drive it as a persona, look inside its live process and data, screenshot named states — see a piece of it in a lab, and witness what its code wrote and sent. Maps what exists and is missing on an evidence grid (unit, piece, operation, journey × lab, witness, live), compiles a roadmap led by the project's task mix, reviews it with the human remark by remark, then builds and proves only the accepted handles. Scopes — the whole app (/toolsmith map), a task (/toolsmith task "..."), a capability (/toolsmith want "..."). Use on an unfamiliar project; before a big or unusual feature; when runs take long, or a check is rerun again and again or fails by chance; when an agent cannot reproduce, see or verify something ("I can't see the screen", "I need you to log in"); to improve the tooling for agents or find the right tooling for a fix or feature; for "give me direct access to the database from the CLI".
 ---
 
 # toolsmith
@@ -78,6 +78,13 @@ python3 <skill>/scripts/review_page.py a/map.md b/map.md -o review.html # severa
   desktop apps, daemons): a live eval into the process. In the browser (SPAs): a browser runner.
   Then most needs are **scripts** under that one primitive — not bespoke flags.
   [principles.md](references/principles.md)
+- **Time the loop.** A handle exists to shorten a loop, so measure the loop: what each step costs
+  today, from the session log or a stopwatch (cold start, reaching the state, replaying what came
+  before, reruns because of chance). Work backwards from the most expensive step. A long scenario is
+  cut into cases that each reach their own state, on their own seed, in a process kept warm; a check
+  that fails by chance gets its seed or its state, it is never rerun to be sure. The card says the
+  time today and the time it aims at (**Loop:**); Delivered, the time measured. Slowness found while
+  working is the same evidence: stop, measure, name the missing tool.
 - **Handles belong to their layer.** An engine's handles work for any consumer; a primitive goes on
   the lowest layer present in every targeted variant and safe to run code in.
   [principles.md](references/principles.md)

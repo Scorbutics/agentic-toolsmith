@@ -197,7 +197,7 @@ def parse_cards(text, default):
             'verified': verified, 'level': level(verified),
             'usage': usage.group(1).rstrip() if usage else '', 'scripts': scripts,
             'lines': [(k, field(body, k)) for k in ('Is', 'Finishes', 'Gives the agent', 'Needs', 'Uses', 'Not a script because', 'Fence',
-                                                    'Parallel', 'Permission', 'Deferred because', 'Revisit when') if field(body, k)],
+                                                    'Parallel', 'Permission', 'Loop', 'Deferred because', 'Revisit when') if field(body, k)],
         })
     return out_cards
 
