@@ -88,42 +88,6 @@ Force the choice with `--claude`, `--copilot` or `--all` (pass options with `| b
 
 Then, in any project, start your agent and type `/toolsmith map`.
 
-## Test it — one command
-
-```sh
-git clone https://github.com/Scorbutics/agentic-toolsmith && cd agentic-toolsmith
-./evals/run.sh --only vue-realworld          # one scenario, sonnet, with the skill and without
-./evals/run.sh --model sonnet --model haiku  # every scenario, two models
-./evals/run.sh --judge                       # and where the proposals fall on the evidence grid
-./evals/run.sh --runs 3 --skill <dir> --judge   # three runs per cell, any version of the skill
-python3 evals/judge.py runs/a --agreement    # judge every map twice: how far to trust the judge
-```
-
-Six public repositories, one per shape — a Rails monolith (CodeTriage), a Go service (miniflux), a
-Vue SPA (vue-realworld), a dbt pipeline (jaffle-shop), a Godot game (tps-demo), a Next.js + Supabase +
-Stripe starter (subscription-payments) — pinned to a commit.
-Each runs the Claude Code CLI headless on the same task **with the skill and without it**, read-only,
-and scores both outputs on the scenario's expected behaviours (did it pick the right primitive for
-where the state lives? a mock API for the SPA? DuckDB as the lab for dbt?), the runnable usage
-examples, the roadmap, and whether cited `file:line` references resolve. Results land in
-`eval-runs/<timestamp>/results.md`. With `--judge`, a judge model then classifies every proposal by
-level and way (`distribution.md`): how many grid cells the proposals reach, the share of the busiest
-cell, M1's cell, and any of the author's tools proposed where the scenario says they do not fit —
-what keyword scores cannot see. The task prompt names no way of working (`--prompt ladder` keeps the
-old wording, which listed the reach-in steps for every arm). Scores against **answer keys** —
-what a person who read each repository says a good map should and should not propose
-([evals/answer-keys/](evals/answer-keys/README.md)) — appear once the keys are filled.
-
-**Latest results** ([docs/evals.md](docs/evals.md)): six repositories, Sonnet and Haiku, three runs
-each, a prompt that names no way of working, every map judged twice. With the evidence grid, the
-first milestone is "set up environments and launch" in **1 of 36** maps (23/36 with the skill before
-the grid, 20/36 without any skill); witness reaches 23–29 % of the cells a map covers (3–11 % without
-the skill); expected behaviours 211/216 (112/216 without). Not yet fixed: the first milestone lands
-in a different cell from one run to the next on the same repository. The earlier keyword run, on five repositories: with the skill, **57/60** expected behaviours versus
-**40/60** without, a roadmap in 10/10 runs versus 0/10, about 9 runnable usage examples per map versus
-none, and 94 % of cited `file:line` resolving — on Sonnet and on Haiku. Needs `git`, `python3` and a logged-in `claude` CLI; each run is a
-real agent session of several minutes.
-
 ## What it is not
 
 - Not *Agent Experience* (AX) in Netlify's sense — that is about agents as **users of your
@@ -186,15 +150,13 @@ skills/toolsmith/
   references/review.md          the review loop: present, answer every remark, revise, accept, implement
   scripts/review_page.py        map.md → one self-contained HTML review page (stdlib only)
 tests/test_review_page.py       regression tests for the review page: python3 -m unittest discover -s tests
-evals/run.py, evals/judge.py    evals with and without the skill; the grid distribution of the proposals
 docs/trials.md                  dry runs on four project shapes, and what each changed
 ```
 
 ## Status
 
-**v0.1.** Tested with **Claude Code** (Opus, Sonnet, Haiku): evals on five public repositories
-([docs/evals.md](docs/evals.md)), dry runs and real builds on several private projects
-([docs/trials.md](docs/trials.md)). **GitHub Copilot** support (`install.sh --copilot`, `AGENTS.md`)
+**v0.1.** Tested with **Claude Code** (Opus, Sonnet, Haiku): dry runs and real builds on several
+projects ([docs/trials.md](docs/trials.md)). **GitHub Copilot** support (`install.sh --copilot`, `AGENTS.md`)
 follows Copilot's documented conventions but is not tested yet. Feedback from other project shapes
 and other agents is the most useful contribution.
 
